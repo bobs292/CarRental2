@@ -8,7 +8,9 @@ import androidx.core.view.WindowInsetsCompat
 import android.graphics.Color
 import android.widget.Button
 import android.widget.TextView
-
+import android.content.Context
+import android.content.res.Configuration
+import androidx.appcompat.app.AppCompatDelegate
 
 data class Car(
     val name: String,
@@ -44,6 +46,13 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
+        val sharedPrefs = getSharedPreferences("ThemePrefs", Context.MODE_PRIVATE)
+        val isDarkMode = sharedPrefs.getBoolean("isDarkMode", false)
+        if (isDarkMode) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        }
         displayName = findViewById(R.id.displayName)
         displayModel = findViewById(R.id.displayModel)
         displayYear = findViewById(R.id.displayYear)
@@ -57,6 +66,8 @@ class MainActivity : AppCompatActivity() {
 
         index = savedInstanceState?.getInt("index") ?: 0
 
+        val btnToggle = findViewById<Button>(R.id.btnToggleDarkmode)
+
         btnBack.setOnClickListener {
             if (index > 0) {
                 index--
@@ -69,7 +80,19 @@ class MainActivity : AppCompatActivity() {
                 showCar()
             }
         }
+        btnToggle.setOnClickListener {
+            val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            val isCurrentlyDark = currentNightMode == Configuration.UI_MODE_NIGHT_YES
 
+            if (isCurrentlyDark) {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                sharedPrefs.edit().putBoolean("isDarkMode", false).apply()
+            } else {
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                sharedPrefs.edit().putBoolean("isDarkMode", true).apply()
+            }
+
+        }
         showCar()
 
     }

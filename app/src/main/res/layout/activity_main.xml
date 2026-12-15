@@ -6,6 +6,12 @@
     android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp">
+    <Button
+        android:id="@+id/btnToggleDarkmode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Toggle Darkmode"
+        />
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
