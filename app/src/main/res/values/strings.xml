@@ -1,3 +1,20 @@
 <resources>
-    <string name="app_name">RentACar</string>
+    <string name="app_name">Car Viewer</string>
+
+    <string name="sort_rating">Rating</string>
+    <string name="sort_year">Year</string>
+    <string name="sort_cost">Cost</string>
+    <string name="back">Back</string>
+    <string name="next">Next</string>
+    <string name="favourite">♡ Favourite</string>
+    <string name="favourited">♥ Favourited</string>
+
+    <string name="year_format">Year: %1$d</string>
+    <string name="rating_format">Rating: %1$s%2$s</string>
+    <string name="mileage_format">Mileage: %1$d km</string>
+    <string name="cost_format">Cost: $%1$d / day</string>
+    <string name="available">Available</string>
+    <string name="unavailable">Unavailable</string>
+
+    <string name="counter_format">%1$d / %2$d</string>
 </resources>

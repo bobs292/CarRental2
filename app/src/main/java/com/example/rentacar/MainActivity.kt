@@ -140,18 +140,23 @@ class MainActivity : AppCompatActivity() {
 
         displayName.text = car.name
         displayModel.text = car.model
-        displayYear.text = "Year: ${car.year}"
-        displayRating.text = "Rating: ${"★".repeat(car.rating)}${"☆".repeat(5 - car.rating)}"
-        displayMileage.text = "Mileage: ${car.mileage} km"
-        displayCost.text = "Cost: $${car.rentage} / day"
-        displayAvailable.text = if (car.available) "Available" else "Unavailable"
+        displayYear.text = getString(R.string.year_format, car.year)
+        displayRating.text = getString(
+            R.string.rating_format,
+            "★".repeat(car.rating),
+            "☆".repeat(5 - car.rating),
+        )
+        displayMileage.text = getString(R.string.mileage_format, car.mileage)
+        displayCost.text = getString(R.string.cost_format, car.rentage)
+        displayAvailable.text = getString(if (car.available) R.string.available else R.string.unavailable)
         displayAvailable.setTextColor(
             if (car.available) Color.parseColor("#2E7D32") else Color.parseColor("#C62828")
         )
-        btnFavourite.text = if (car.favourite) "♥ Favourited" else "♡ Favourite"
-        displayCounter.text = "${index + 1} / ${cars.size}"
-        btnBack.isEnabled = index > 0
-        btnNext.isEnabled = index < cars.lastIndex
+        btnFavourite.text = getString(if (car.favourite) R.string.favourited else R.string.favourite)
+
+        displayCounter.text = getString(R.string.counter_format, position + 1, cars.size)
+        btnBack.isEnabled = position > 0
+        btnNext.isEnabled = position < cars.lastIndex
     }
 
 
