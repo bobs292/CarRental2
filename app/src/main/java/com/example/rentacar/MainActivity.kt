@@ -18,10 +18,11 @@ data class Car(
     val year: Int,
     val rating: Int,
     val mileage: Int,
-    val rentage_cost: Int,
+    val rentage: Int,
     var available: Boolean = true,
     var favourite: Boolean = false,
-){}
+)
+enum class SortMode { DEFAULT, RATING, YEAR, COST }
 class MainActivity : AppCompatActivity() {
     private var cars = mutableListOf(
         Car("Toyota Corolla", "Ascent Sport", 2021, 4, 42000, 55),
@@ -30,6 +31,9 @@ class MainActivity : AppCompatActivity() {
         Car("Tesla Model 3", "Long Range", 2023, 5, 15000, 120),
         Car("Ford Ranger", "XLT", 2019, 3, 95000, 90),
     )
+    private var sortMode = SortMode.DEFAULT
+    private var position = 0
+
     private lateinit var displayName: TextView
     private lateinit var displayModel: TextView
     private lateinit var displayYear: TextView
@@ -41,7 +45,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBack: Button
     private lateinit var btnNext: Button
     private lateinit var btnFavourite: Button
+    private lateinit var btnSortRating: Button
+    private lateinit var btnSortYear: Button
+    private lateinit var btnSortCost: Button
 
+    private fun order(): List<Int> = when (sortMode) {
+        SortMode.DEFAULT -> cars.indices.toList()
+        SortMode.RATING -> cars.indices.sortedByDescending { cars[it].rating }
+        SortMode.YEAR -> cars.indices.sortedByDescending { cars[it].year }
+        SortMode.COST -> cars.indices.sortedByDescending { cars[it].rentage }
+    }
+
+    private fun currentIndex() = order()[position]
     private var index = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +81,7 @@ class MainActivity : AppCompatActivity() {
         btnBack = findViewById(R.id.btnBack)
         btnNext = findViewById(R.id.btnNext)
         btnFavourite = findViewById(R.id.btnFavourite)
+
         index = savedInstanceState?.getInt("index") ?: 0
 
         val btnToggle = findViewById<Button>(R.id.btnToggleDarkmode)
@@ -86,6 +102,11 @@ class MainActivity : AppCompatActivity() {
             cars[index] = cars[index].copy(favourite = !cars[index].favourite)
             showCar()
         }
+
+        btnSortRating.setOnClickListener { setSort(SortMode.RATING) }
+        btnSortYear.setOnClickListener { setSort(SortMode.YEAR) }
+        btnSortCost.setOnClickListener { setSort(SortMode.COST) }
+
         btnToggle.setOnClickListener {
             val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             val isCurrentlyDark = currentNightMode == Configuration.UI_MODE_NIGHT_YES
@@ -102,6 +123,12 @@ class MainActivity : AppCompatActivity() {
         showCar()
 
     }
+    private fun setSort(mode: SortMode) {
+        val current = currentIndex()
+        sortMode = if (sortMode == mode) SortMode.DEFAULT else mode
+        position = order().indexOf(current)
+        showCar()
+    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -116,7 +143,7 @@ class MainActivity : AppCompatActivity() {
         displayYear.text = "Year: ${car.year}"
         displayRating.text = "Rating: ${"★".repeat(car.rating)}${"☆".repeat(5 - car.rating)}"
         displayMileage.text = "Mileage: ${car.mileage} km"
-        displayCost.text = "Cost: $${car.rentage_cost} / day"
+        displayCost.text = "Cost: $${car.rentage} / day"
         displayAvailable.text = if (car.available) "Available" else "Unavailable"
         displayAvailable.setTextColor(
             if (car.available) Color.parseColor("#2E7D32") else Color.parseColor("#C62828")

@@ -13,6 +13,27 @@
         android:layout_height="wrap_content"
         android:text="Toggle Darkmode" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnSortRating"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Rating" />
+
+        <Button
+            android:id="@+id/btnSortCost"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Cost" />
+    </LinearLayout>
+
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -102,4 +123,11 @@
             android:layout_alignParentEnd="true"
             android:text="Next" />
     </RelativeLayout>
+
+    <Button
+        android:id="@+id/btnSortYear"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Year" />
 </LinearLayout>
