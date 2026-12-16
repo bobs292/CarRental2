@@ -6,12 +6,12 @@
     android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp">
+
     <Button
         android:id="@+id/btnToggleDarkmode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Toggle Darkmode"
-        />
+        android:text="Toggle Darkmode" />
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
@@ -68,6 +68,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textStyle="bold" />
+            <Button
+                android:id="@+id/btnFavourite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="♡ Favourite" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

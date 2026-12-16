@@ -19,15 +19,16 @@ data class Car(
     val rating: Int,
     val mileage: Int,
     val rentage_cost: Int,
-    val available: Boolean,
+    var available: Boolean = true,
+    var favourite: Boolean = false,
 ){}
 class MainActivity : AppCompatActivity() {
-    private val cars = listOf(
-        Car("Toyota Corolla", "Ascent Sport", 2021, 4, 42000, 55, true),
-        Car("Mazda CX-5", "Touring", 2022, 5, 28000, 80, true),
-        Car("Hyundai i30", "N Line", 2020, 4, 61000, 60, false),
-        Car("Tesla Model 3", "Long Range", 2023, 5, 15000, 120, true),
-        Car("Ford Ranger", "XLT", 2019, 3, 95000, 90, false),
+    private var cars = mutableListOf(
+        Car("Toyota Corolla", "Ascent Sport", 2021, 4, 42000, 55),
+        Car("Mazda CX-5", "Touring", 2022, 5, 28000, 80),
+        Car("Hyundai i30", "N Line", 2020, 4, 61000, 60),
+        Car("Tesla Model 3", "Long Range", 2023, 5, 15000, 120),
+        Car("Ford Ranger", "XLT", 2019, 3, 95000, 90),
     )
     private lateinit var displayName: TextView
     private lateinit var displayModel: TextView
@@ -39,8 +40,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var displayCounter: TextView
     private lateinit var btnBack: Button
     private lateinit var btnNext: Button
+    private lateinit var btnFavourite: Button
 
-    private var index = 0;
+    private var index = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -63,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         displayCounter = findViewById(R.id.displayCounter)
         btnBack = findViewById(R.id.btnBack)
         btnNext = findViewById(R.id.btnNext)
-
+        btnFavourite = findViewById(R.id.btnFavourite)
         index = savedInstanceState?.getInt("index") ?: 0
 
         val btnToggle = findViewById<Button>(R.id.btnToggleDarkmode)
@@ -79,6 +81,10 @@ class MainActivity : AppCompatActivity() {
                 index++
                 showCar()
             }
+        }
+        btnFavourite.setOnClickListener {
+            cars[index] = cars[index].copy(favourite = !cars[index].favourite)
+            showCar()
         }
         btnToggle.setOnClickListener {
             val currentNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -100,6 +106,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("index", index)
+        outState.putBooleanArray("favourites", cars.map { it.favourite }.toBooleanArray())
     }
     private fun showCar() {
         val car = cars[index]
@@ -114,7 +121,7 @@ class MainActivity : AppCompatActivity() {
         displayAvailable.setTextColor(
             if (car.available) Color.parseColor("#2E7D32") else Color.parseColor("#C62828")
         )
-
+        btnFavourite.text = if (car.favourite) "♥ Favourited" else "♡ Favourite"
         displayCounter.text = "${index + 1} / ${cars.size}"
         btnBack.isEnabled = index > 0
         btnNext.isEnabled = index < cars.lastIndex
