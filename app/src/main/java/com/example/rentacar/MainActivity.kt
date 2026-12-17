@@ -11,6 +11,8 @@ import android.widget.TextView
 import android.content.Context
 import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
+import android.content.Intent
+import android.os.Build
 
 data class Car(
     val name: String,
@@ -21,7 +23,7 @@ data class Car(
     val rentage: Int,
     var available: Boolean = true,
     var favourite: Boolean = false,
-)
+) : java.io.Serializable
 enum class SortMode { DEFAULT, RATING, YEAR, COST }
 class MainActivity : AppCompatActivity() {
     private var cars = mutableListOf(
@@ -45,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBack: Button
     private lateinit var btnNext: Button
     private lateinit var btnFavourite: Button
+    private lateinit var btnRent: Button
     private lateinit var btnSortRating: Button
     private lateinit var btnSortYear: Button
     private lateinit var btnSortCost: Button
@@ -102,6 +105,13 @@ class MainActivity : AppCompatActivity() {
             cars[index] = cars[index].copy(favourite = !cars[index].favourite)
             showCar()
         }
+        btnRent.setOnClickListener {
+            val car = cars[index]
+            val intent = Intent(this, CarDetailsActivity::class.java).apply {
+                putExtra("CAR", car)
+            }
+            startActivity(intent)
+        }
 
         btnSortRating.setOnClickListener { setSort(SortMode.RATING) }
         btnSortYear.setOnClickListener { setSort(SortMode.YEAR) }
@@ -121,7 +131,27 @@ class MainActivity : AppCompatActivity() {
 
         }
         showCar()
+    }
+    class CarDetailsActivity : AppCompatActivity() {
 
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            setContentView(R.layout.car)
+
+            val car = if (Build.VERSION.SDK_INT >= 33) {
+                intent.getSerializableExtra("CAR", Car::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getSerializableExtra("CAR") as? Car
+            }
+            val name = intent.getStringExtra("CAR_NAME")
+            val price = intent.getDoubleExtra("CAR_PRICE", 0.0)
+            val year = intent.getIntExtra("CAR_YEAR", 0)
+
+            findViewById<TextView>(R.id.displayName).text = name
+            findViewById<TextView>(R.id.displayCost).text = "Price: $$price"
+            findViewById<TextView>(R.id.displayYear).text = "Year: $year"
+        }
     }
     private fun setSort(mode: SortMode) {
         val current = currentIndex()

@@ -89,12 +89,20 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textStyle="bold" />
+
             <Button
                 android:id="@+id/btnFavourite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="♡ Favourite" />
+
+            <Button
+                android:id="@+id/btnRent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Rent" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
