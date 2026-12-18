@@ -133,6 +133,9 @@ class MainActivity : AppCompatActivity() {
         showCar()
     }
     class CarDetailsActivity : AppCompatActivity() {
+        private lateinit var displayName: TextView
+        private lateinit var displayCost: TextView
+        private lateinit var displayYear: TextView
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
