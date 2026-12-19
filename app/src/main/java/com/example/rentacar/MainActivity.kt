@@ -3,9 +3,6 @@ package com.example.rentacar
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import android.graphics.Color
 import android.widget.Button
 import android.widget.TextView
 import android.content.res.Configuration
@@ -17,6 +14,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 enum class SortMode { DEFAULT, RATING, YEAR, COST }
 class MainActivity : AppCompatActivity() {
     companion object {
@@ -69,34 +68,32 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK && rentedCar != null && carIndex in cars.indices) {
             val total = rentedCar.rentage * rentedCar.rentedDays
             if (total > MAX_RENTAL) {
-                toast("A rental cannot exceed $MAX_RENTAL credits")
+                toast(R.string.err_max_rental, MAX_RENTAL)
             } else if (total > credits) {
-                toast("Insufficient credit: need $total, you have $credits")
+                toast(R.string.err_insufficient_credit, total, credits)
             } else {
                 credits -= total
                 cars[carIndex] = rentedCar.copy(available = false)
-                toast("Booked ${rentedCar.name} for ${rentedCar.rentedDays} day(s): -$total credits")
+                toast(R.string.booked_toast, rentedCar.name, rentedCar.rentedDays, total)
             }
         } else {
-            toast("Booking cancelled")   // Back button
+            toast(R.string.booking_cancelled)
         }
         showCar()
     }
     private fun order(): List<Int> {
-            val shown = cars.indices.filter {
+        val shown = cars.indices.filter {
             cars[it].available && (searchText.isBlank() ||
                     cars[it].name.contains(searchText, ignoreCase = true) ||
                     cars[it].model.contains(searchText, ignoreCase = true))
         }
-
         return when (sortMode) {
-            SortMode.DEFAULT -> cars.indices.toList()
-            SortMode.RATING -> cars.indices.sortedByDescending { cars[it].rating }
-            SortMode.YEAR -> cars.indices.sortedByDescending { cars[it].year }
-            SortMode.COST -> cars.indices.sortedBy { cars[it].rentage }
+            SortMode.DEFAULT -> shown
+            SortMode.RATING -> shown.sortedByDescending { cars[it].rating }
+            SortMode.YEAR -> shown.sortedByDescending { cars[it].year }
+            SortMode.COST -> shown.sortedBy { cars[it].rentage }
         }
     }
-
     private fun currentIndex() = order()[position]
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -136,6 +133,10 @@ class MainActivity : AppCompatActivity() {
         btnSortYear = findViewById(R.id.btnSortYear)
         btnSortCost = findViewById(R.id.btnSortCost)
         val btnToggle = findViewById<Button>(R.id.btnToggleDarkmode)
+        displayFavourites = findViewById(R.id.displayFavourites)
+        displayBookings = findViewById(R.id.displayBookings)
+        ivCar = findViewById(R.id.ivCar)
+        searchView = findViewById(R.id.searchView)
 
         btnBack.setOnClickListener {
             if (position > 0) {
@@ -153,7 +154,7 @@ class MainActivity : AppCompatActivity() {
         btnFavourite.setOnClickListener {
             val index = currentIndex() ?: return@setOnClickListener
             cars[index] = cars[index].copy(favourite = !cars[index].favourite)
-            toast(if (cars[index].favourite) "Added to favourites" else "Removed from favourites")
+            toast(if (cars[index].favourite) R.string.added_favourite else R.string.removed_favourite)
             showCar()
         }
 
@@ -165,7 +166,7 @@ class MainActivity : AppCompatActivity() {
         displayFavourites.setOnClickListener { chooseFavourite() }
 
         btnRent.setOnClickListener {
-            val index = currentIndex() ?: return@setOnClickListener
+            val index = currentIndex()
             val intent = Intent(this, CarDetailsActivity::class.java).apply {
                 putExtra("CAR", cars[index])
                 putExtra("INDEX", index)
@@ -174,9 +175,9 @@ class MainActivity : AppCompatActivity() {
             detailsLauncher.launch(intent)
         }
 
-        btnSortRating.setOnClickListener { setSort(SortMode.RATING) }
-        btnSortYear.setOnClickListener { setSort(SortMode.YEAR) }
-        btnSortCost.setOnClickListener { setSort(SortMode.COST) }
+        btnSortRating.setOnClickListener { setSort(SortMode.RATING)}
+        btnSortYear.setOnClickListener { setSort(SortMode.YEAR)}
+        btnSortCost.setOnClickListener { setSort(SortMode.COST)}
 
         searchView.setQuery(searchText, false)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -204,14 +205,14 @@ class MainActivity : AppCompatActivity() {
     private fun setSort(mode: SortMode) {
         val current = currentIndex()
         sortMode = if (sortMode == mode) SortMode.DEFAULT else mode
-        position = order().indexOf(current)
+        position = 0
         showCar()
     }
         private fun chooseFavourite(){
         val favs = cars.indices.filter {cars[it].favourite && cars[it].available}
             if (favs.isEmpty()) return
             AlertDialog.Builder(this)
-                .setTitle("Favourites")
+                .setTitle(R.string.favourites_title)
                 .setItems(favs.map {cars[it].name}.toTypedArray()) { _, which ->
                     var p = order().indexOf(favs[which])
                     if (p == -1) {
@@ -219,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                         searchText = ""
                         p = order().indexOf(favs[which])
                     }
-                    if (p >= 0) position = 0
+                    if (p >= 0) position = p
                     showCar()
                 }
                 .show()
@@ -228,14 +229,15 @@ class MainActivity : AppCompatActivity() {
             val booked = cars.indices.filter {!cars[it].available}
             if(booked.isEmpty()) return
             AlertDialog.Builder(this)
-                .setTitle("Cancel Which booking?")
-                .setItems(booked.map { "${cars[it].name} (${cars[it].rentage * cars[it].rentedDays} credits"}.toTypedArray())
-                {_, which ->
+                .setTitle(R.string.cancel_which_booking)
+                .setItems(booked.map {
+                    getString(R.string.cancel_item, cars[it].name, cars[it].rentage * cars[it].rentedDays)
+                }.toTypedArray()) { _, which ->
                     val index = booked[which]
                     val refund = cars[index].rentage * cars[index].rentedDays
                     credits += refund
                     cars[index] = cars[index].copy(available = true, rentedDays = 0)
-                    toast("Booking cancelled: $refund credits refunded")
+                    toast(R.string.refund_toast, refund)
                     showCar()
                 }
                 .show()
@@ -252,11 +254,11 @@ class MainActivity : AppCompatActivity() {
         }
 
     private fun showCar() {
-        displayBalance.text = "Balance: $credits credits"
+        displayBalance.text = getString(R.string.balance_credits, credits)
         var list = order()
         if (position > list.lastIndex) position = 0
         if (list.isEmpty()){
-            displayName.text = "No cars available"
+            displayName.text = getString(R.string.no_cars_available)
             displayModel.text = ""
             displayYear.text = ""
             displayRating.text = ""
@@ -286,7 +288,10 @@ class MainActivity : AppCompatActivity() {
             displayAvailable.text =
                 getString(if (car.available) R.string.available else R.string.unavailable)
             displayAvailable.setTextColor(
-                if (car.available) Color.parseColor("#2E7D32") else Color.parseColor("#C62828")
+                ContextCompat.getColor(
+                    this,
+                    if (car.available) R.color.available_green else R.color.unavailable_red
+                )
             )
             btnFavourite.text =
                 getString(if (car.favourite) R.string.favourited else R.string.favourite)
@@ -305,8 +310,8 @@ class MainActivity : AppCompatActivity() {
         }
         btnCancelBooking.isEnabled = booked.isNotEmpty()
     }
-
-        private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun toast(@StringRes id: Int, vararg args: Any) =
+        Toast.makeText(this, getString(id, *args), Toast.LENGTH_SHORT).show()
 }
 
 

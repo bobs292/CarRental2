@@ -7,7 +7,28 @@
     <string name="back">Back</string>
     <string name="next">Next</string>
     <string name="favourite">♡ Favourite</string>
+    <string name="rent">Rent</string>
     <string name="favourited">♥ Favourited</string>
+    <string name="year">Year</string>
+    <string name="rating">rating</string>
+    <string name="cost">cost</string>
+
+    <string name="balance_format">Balance: %1$d credits</string>
+    <string name="no_cars">No cars available</string>
+    <string name="favourites_none">Favourites: none yet</string>
+    <string name="favourites_format">Favourites (tap): %1$s</string>
+    <string name="bookings_none">No bookings yet</string>
+    <string name="booking_line">%1$s: %2$d day(s), %3$d credits</string>
+
+    <string name="err_max_rental">A rental cannot exceed %1$d credits</string>
+    <string name="err_insufficient_credit">Insufficient credit: need %1$d, you have %2$d</string>
+    <string name="err_unavailable">%1$s is currently unavailable</string>
+    <string name="err_min_days">Enter at least 1 day</string>
+    <string name="booked_toast">Booked %1$s for %2$d day(s): -%3$d credits</string>
+    <string name="booking_cancelled">Booking cancelled</string>
+    <string name="refund_toast">Booking cancelled: %1$d credits refunded</string>
+    <string name="added_favourite">Added to favourites</string>
+    <string name="removed_favourite">Removed from favourites</string>
 
     <string name="year_format">Year: %1$d</string>
     <string name="rating_format">Rating: %1$s%2$s</string>
@@ -15,6 +36,26 @@
     <string name="cost_format">Cost: $%1$d / day</string>
     <string name="available">Available</string>
     <string name="unavailable">Unavailable</string>
+    <string name="displayBalance">Balance: %1d credits</string>
+    <string name="btnCancelBooking">Cancel Booking</string>
 
     <string name="counter_format">%1$d / %2$d</string>
+    <string name="toggle_darkmode">Toggle Darkmode</string>
+    <string name="total_format">Total: %1$d credits (you have %2$d)</string>
+    <string name="star_filled">★</string>
+    <string name="star_empty">☆</string>
+    <string name="favourites_title">Favourites</string>
+    <string name="cancel_which_booking">Cancel which booking?</string>
+    <string name="cancel_item">%1$s (%2$d credits)</string>
+    <string name="km">%1$d km</string>
+    <string name="credits_day">%1$d credits/day</string>
+    <string name="total_credits_you_have">Total: %1$d credits (you have %2$d)</string>
+    <string name="balance_credits">Balance: %1$d credits</string>
+    <string name="no_cars_available">No cars available</string>
+
+    <string name="days_hint">Number of days</string>
+    <string name="total_default">Total: 0 credits</string>
+    <string name="cancel">Cancel</string>
+    <string name="book">Book</string>
+
 </resources>
